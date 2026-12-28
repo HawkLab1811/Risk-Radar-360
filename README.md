@@ -22,11 +22,14 @@ Risk Radar 360 reads your Falcon data, connects these findings, and turns them i
 - **Try a fix before you make it.** Select a fix and watch the paths go dark. It is a simulation and changes nothing in Falcon.
 - **AI that gets checked.** Statements that cite missing evidence, or numbers that are not in it, are removed and listed.
 - **Progress you can follow.** See what is new, what is closed, what came back, and how long each finding has been open.
-- **Ready to share.** Download a designed PDF, or let the app create reports on a schedule.
+- **Ready to share.** Download a designed PDF, or copy any part of the report into Slack, Teams, WhatsApp or an email. Tick several parts, and they become one message.
+- **Reports on a schedule.** Every day, every week, every 2 weeks or every 4 weeks.
 
 ![Fix simulation: two of three attack paths are closed](images/simulate-a-fix.png)
 
 ![Deep analysis: attack agents, a defender, a challenger and a judge work on the same paths](images/deep-analysis.png)
+
+![Selected events, copied as one message for a chat](images/copy-to-chat.png)
 
 ### Quick report or deep analysis
 
@@ -45,17 +48,19 @@ Threats and alerts · Exposure (ExPRT) · Cloud · SaaS · Identity · Protectio
 
 The report uses the Falcon modules you have. A missing module does not stop the report. It is shown as a gap, never as a clean result.
 
-### Your API key, your control
+### It connects itself, and you approve first
 
-The app reads Falcon with an API key that you create, so you decide what it can see. The key stays inside your Falcon tenant.
+You do not have to build an API key with 31 permissions. You give the app a temporary setup key once. The app finds the permissions that your account has, shows them to you, and creates its own key after you approve. Then it deletes the setup key.
 
 | | |
 |---|---|
-| **Where you enter it** | In Falcon's own installation form |
-| **Who keeps it** | Falcon. CrowdStrike states that Falcon Foundry asks for these credentials during the installation and [stores them securely](https://www.crowdstrike.com/en-us/resources/tech-hub/ng-siem/dive-into-falcon-foundry-functions-with-python/). |
-| **What the app gets** | Only the answers to its reads. Its code does not receive the secret. |
-| **Where it is not** | Not in this repository, the app package, the reports or the PDF, and not in anything that is sent to the AI |
-| **How you stop it** | Delete the API client in Falcon. The app can then no longer read anything. |
+| **What the key can do** | Read the areas of the report. One permission is Write, because [CrowdStrike requires it](https://www.crowdstrike.com/en-us/resources/tech-hub/ng-siem/working-with-graphql-apis-in-falcon-foundry/) even for identity queries that only read. |
+| **Where it is kept** | Inside your Falcon tenant, in a separate storage of the app that only its administrators can open |
+| **Where it is not** | Not in this repository, the app package, the reports, the PDF or the log, and not in anything that is sent to the AI |
+| **The setup key** | Used once, not stored, and deleted after the connection. The app tells you if the deletion could not be confirmed. |
+| **How you stop it** | Select **Disconnect** in the app, or delete the API client in Falcon |
+
+![The permissions that you approve before the app creates its key](images/approve-key.png)
 
 ## Requirements
 
@@ -64,8 +69,8 @@ The app reads Falcon with an API key that you create, so you decide what it can 
 | **Falcon subscription** | One that lets you install Foundry apps: Falcon Insight, Falcon Next-Gen SIEM, Falcon Foundry or Charlotte Agentic SOAR. Other modules are optional, and each one adds its area to the report. |
 | **Charlotte AI credits** | Needed for the AI analysis. **A quick report uses about 0.3 to 0.7 credits, a deep analysis about 2 to 4.** The app shows an estimate and asks for your approval before it uses any. |
 | **AI models** | Claude Sonnet 5.5 and Claude Opus 5.5 must be available in your Charlotte AI. If one is missing, the import can fail. |
-| **API key** | A Falcon API client with read permissions, see [step 2](#2-create-the-api-key) |
-| **Role to install** | Falcon Administrator |
+| **Temporary setup key** | A Falcon API client with only **API Client Management**, Read and Write, see [step 4](#4-connect-it-to-falcon) |
+| **Role to install and connect** | Falcon Administrator |
 | **Role to use the app** | Falcon Administrator or **Risk Radar 360 Reader** |
 
 No servers and no connections to other products are needed.
@@ -74,14 +79,14 @@ No servers and no connections to other products are needed.
 
 | Base Foundry allowance | What Risk Radar 360 uses |
 |---|---|
-| **10,000 action executions a month** | 15 for a quick report, 27 for a deep analysis. A weekly deep analysis with the schedule uses fewer than 300 a month, about 3%. |
+| **10,000 action executions a month** | About 16 for a quick report, 28 for a deep analysis. A weekly deep analysis with the schedule uses fewer than 300 a month, about 3%. |
 | **1 GB of collection storage** | About 16 MB for the last 52 reports of a large environment, less than 2%. |
 
 <sub>Our estimate, counting each workflow step as one execution. Other Foundry apps in your account may share the same allowance. CrowdStrike no longer limits the number of installed apps. Subscriptions and limits as published by CrowdStrike in December 2026: [subscriptions](https://github.com/CrowdStrike/foundry-sample-charlotte-toolkit/blob/main/app_docs/README.md#prerequisites), [limits](https://github.com/CrowdStrike/foundry-tutorial-quickstart#prerequisites).</sub>
 
 ## Installation
 
-**Download → API key → Import → Release → Install → First report**
+**Download → Import → Release → Install → Connect → First report**
 
 ### 1. Download the app
 
@@ -90,39 +95,37 @@ Download **[risk-radar-360.tar.gz](https://github.com/HawkLab1811/Risk-Radar-360
 > [!IMPORTANT]
 > Do not use **Code > Download ZIP** for the import. That file holds the whole repository, and Falcon then reports that the manifest is missing.
 
-### 2. Create the API key
+### 2. Import and release it
 
-**Option A: with the tool (recommended).** It finds the permissions that your account can grant, so you do not have to select them yourself.
+1. In the Falcon console, open **Foundry > App manager** and select **Import app**.
+2. Select **Upload file** and choose the `.tar.gz` file. Keep the name **Risk Radar 360** and select **Import**.
+3. Wait for the message that the deployment is complete.
+4. Open the menu (three dots) of the new deployment and select **Release**. For the change type, select **Major**, and enter a note such as `First release of Risk Radar 360`.
 
-1. In Falcon, open **Support and resources > API clients and keys**. Create a **temporary** API client that has only **API Client Management**, Read and Write. Do not use a key that something else needs, because the tool offers to delete it.
-2. Download the tool for your computer: open the link and select **Download raw file**.
+### 3. Install it
 
-   **Windows:** [New-RiskRadarKey.ps1](https://github.com/HawkLab1811/Risk-Radar-360/blob/main/New-RiskRadarKey.ps1). Open PowerShell in the download folder and run:
+1. Open **Foundry > App catalog**, select **Risk Radar 360** and then **Install now**.
+2. Confirm the installation. There is no key or address to enter here.
+3. When the installation is complete, select **Open app**. The first opening can take up to a minute.
 
-   ```powershell
-   Set-ExecutionPolicy -Scope Process RemoteSigned
-   Unblock-File .\New-RiskRadarKey.ps1
-   .\New-RiskRadarKey.ps1
-   ```
+### 4. Connect it to Falcon
 
-   The first line applies only to this PowerShell window.
+1. In Falcon, open **Support and resources > API clients and keys**. Create a **temporary** API client that has only **API Client Management**, Read and Write.
 
-   **macOS:** [new-riskradar-key.sh](https://github.com/HawkLab1811/Risk-Radar-360/blob/main/new-riskradar-key.sh). Open Terminal and run:
+   > **Warning:** Make a new key for this. The app deletes it at the end, so never use a key that something else needs.
 
-   ```bash
-   bash ~/Downloads/new-riskradar-key.sh
-   ```
+2. In the app, paste its client ID and secret, and select **Continue**.
 
-   Nothing has to be installed. It also works on Linux.
-3. Review the list of permissions and approve it. The tool creates the key and shows its secret once.
-4. Let the tool delete the temporary API client. It checks that the client no longer works.
+   ![The form for the temporary setup key](images/connect-setup-key.png)
 
-The tool runs on your computer, talks only to the CrowdStrike API and saves nothing to disk. It is a readable script, so you can check it first.
+3. Review the permissions and select **Create key and connect**.
+4. Keep the page open. Falcon needs a short time to activate a new key in all its services. The app shows the progress, which can take up to 3 minutes.
+5. The table shows which areas are connected. The app skips an area that is not part of your subscription.
 
-**Option B: by hand.** Create an API client with the permissions below. Leave out the ones you do not see. The app skips what the key cannot read.
+   ![Connection screen: connected areas, and the permission that is missing for the others](images/connection.png)
 
 <details>
-<summary>All permissions</summary>
+<summary>All permissions that the app can ask for</summary>
 
 | Area | Permissions |
 |---|---|
@@ -138,41 +141,16 @@ The tool runs on your computer, talks only to the CrowdStrike API and saves noth
 | **Falcon users** | User management: Read |
 | **Threat intelligence** | Actors (Falcon Intelligence): Read<br>Monitoring rules (Falcon Intelligence Recon): Read |
 
-Every permission is Read, except **Identity Protection GraphQL: Write**. CrowdStrike requires Write there even for queries that only read. The app sends no command that changes anything. Without this permission, the report has no identity section.
+Every permission is Read, except **Identity Protection GraphQL: Write**. CrowdStrike requires Write there even for queries that only read. The app sends no command that changes anything. If you do not want this permission, remove it from the API client in Falcon after the connection. The report then has no identity section.
 
 </details>
 
-### 3. Import and release it
+### 5. Create your first report
 
-1. In the Falcon console, open **Foundry > App manager** and select **Import app**.
-2. Select **Upload file** and choose the `.tar.gz` file. Keep the name **Risk Radar 360** and select **Import**.
-3. Wait for the message that the deployment is complete.
-4. Open the menu (three dots) of the new deployment and select **Release**. For the change type, select **Major**, and enter a note such as `First release of Risk Radar 360`.
-
-### 4. Install it and enter the key
-
-1. Open **Foundry > App catalog**, select **Risk Radar 360** and then **Install now**.
-2. Enter the API key:
-
-   | Field | What to enter |
-   |---|---|
-   | **Name** | Any name, for example `Risk Radar` |
-   | **Base URL** | The API address of your Falcon cloud. `api.crowdstrike.com` is US-1. |
-   | **Client ID** and **Secret** | From the key you created in step 2 |
-
-3. Select **Save and install**.
-
-### 5. Check the connection and create your first report
-
-1. When the installation is complete, select **Open app**.
-2. Select **Connection > Check connection**. The table shows which areas the key can read, and which permission is missing for the others. The check uses no credits.
-
-   ![Connection screen: connected areas, and the permission that is missing for the others](images/connection.png)
-
-3. Optional, but worth a minute: select **Organisation** and enter your industry, country and most important systems. The report then puts what matters to you first.
-4. Select **Create report now** and watch the radar work.
-5. Compare the credit estimates and select **Create quick report** or **Start deep analysis**.
-6. Your report opens by itself. Start with **Overview**, then go to **Attack paths**.
+1. Optional, but worth a minute: select **Organisation** and enter your industry, country and most important systems. The report then puts what matters to you first.
+2. Select **Create report now** and watch the radar work.
+3. Compare the credit estimates and select **Create quick report** or **Start deep analysis**.
+4. Your report opens by itself. Start with **Overview**, then go to **Attack paths**.
 
 ![Live progress: the radar points at the area that is read now](images/live-progress.png)
 
@@ -180,20 +158,27 @@ You can stop a report at any time with **Cancel report**.
 
 ### 6. Give others access
 
-Assign the role **Risk Radar 360 Reader** to people who are not Falcon Administrators. Everyone with this role can also create reports, change the schedule and accept risks.
+Assign the role **Risk Radar 360 Reader** to people who are not Falcon Administrators. Everyone with this role can also create reports, change the schedule and accept risks. They cannot connect or disconnect the app, or open its key.
 
 ## Good to know
 
 - **It changes nothing in your environment.** The app reads and reports. It does not contain devices, change policies or fix findings.
-- **You can change the key at any time.** Edit its permissions in Falcon and check the connection again. To enter another key, open **Foundry > App catalog > Risk Radar 360** and select **Modify settings** in its menu. The reports stay.
-- **Use the key only for this app.** Falcon Administrators and App Developers manage the app and its connection, so give these roles only to people you trust with the data that the key can read.
+- **Bought a new Falcon module, or want a fresh key?** Select **Connection > Connect again** and use a new temporary setup key. The app replaces its key and deletes the earlier one. The reports stay.
+- **Know who can reach the key.** Its secret is stored as data of the app. Falcon Administrators, people with the role **Risk Radar 360 Administrator**, people who can change the code of the app, and API clients with the **Custom Storage** permission can reach it. Give these rights only to people and systems you trust.
 - **Your data stays in Falcon.** Reports are stored in the app inside your tenant, and the analysis runs on a Falcon AI agent.
+- **Copied text is not protected.** It holds names of devices, accounts and weaknesses. Paste it only where everybody may see them.
 - **Scheduled reports do not ask for approval.** The schedule is off by default. When it is on, each report uses credits by itself.
 - **An attack path is not an attack.** It shows what an attacker could connect. Review the conclusions before you act.
 
 ## Update to a new version
 
-An imported app does not update itself. Uninstall and delete the old copy, then import the new package. **This deletes the stored reports**, so download the PDFs you want to keep first.
+An imported app does not update itself. To change to a new version:
+
+1. Download the PDFs you want to keep. **The next steps delete the stored reports.**
+2. From version 8 on, select **Connection > Disconnect** and enter a temporary setup key, so that the key of the app is deleted in Falcon too.
+3. Uninstall and delete the old copy, import the new package, and connect it again.
+
+If you come from version 7, also delete the API client that you made for it. Version 8 does not use it.
 
 ## Troubleshooting
 
@@ -201,10 +186,13 @@ An imported app does not update itself. Uninstall and delete the old copy, then 
 |---|---|
 | The import fails because the manifest is missing | You uploaded the ZIP of the repository, or a file that was unpacked. Use the `.tar.gz` file from step 1. |
 | The import fails with "include only auth scopes permitted for your CID" | The package is older than version 7. Download the current one. |
-| Falcon does not accept the API key | Check the client ID, the secret and the Base URL under **Modify settings**. |
-| An area is not connected | Select **Connection** to see the missing permission. If you cannot select it in Falcon, the module is probably not part of your subscription. |
+| Falcon does not accept the setup key | Check the client ID and the secret. The key needs **API Client Management**, Read and Write. |
+| "Falcon is still activating the new key" | Wait a few minutes, then select **Connection > Check again**. |
+| "Falcon no longer accepts the key of the app" | Somebody deleted the API client. Select **Connection > Connect again**. |
+| "Only a Falcon Administrator can connect or disconnect the app" | Ask an administrator to connect it. Everyone with access can use it afterwards. |
+| An area is not connected | Select **Connection** to see the reason. The module is probably not part of your subscription. If you added it later, select **Connect again**. |
 | The import is refused because of the name | An older copy exists. Remove it first, see [Update to a new version](#update-to-a-new-version). |
-| The app is not in the App catalog | The deployment was not released. Repeat the release in step 3. |
+| The app is not in the App catalog | The deployment was not released. Repeat the release in step 2. |
 | The logo is missing in the catalog | An import may not include it. Upload `images/logo.png` in the app's catalog details. |
 | The import fails with a message about an AI model | Your Charlotte AI does not offer Claude Sonnet 5.5 or Claude Opus 5.5 yet. |
 | The page stays white right after an install or update | The first opening can take up to a minute. Wait, then reload the page. |
