@@ -110,17 +110,22 @@ Download **[risk-radar-360.tar.gz](https://github.com/HawkLab1811/Risk-Radar-360
 
 ### 4. Connect it to Falcon
 
-1. In Falcon, open **Support and resources > API clients and keys**. Create a **temporary** API client that has only **API Client Management**, Read and Write.
+The app guides you through this in three steps, and you approve the permissions before anything is created.
+
+1. **Open Client Management.** In the app, select the red button **Open Client Management**. The page opens in a new tab. There, select **Create API client**.
+
+   <sub>You can also open it from the Falcon menu: Support and resources > Client Management (called **API clients and keys** in some accounts).</sub>
+2. **Create a temporary key.** Enter a name, for example `Risk Radar setup`. In the list, search for **API Client Management** and select **Read** and **Write**. Select nothing else. Then select **Create**.
 
    > **Warning:** Make a new key for this. The app deletes it at the end, so never use a key that something else needs.
 
-2. In the app, paste its client ID and secret, and select **Continue**.
+3. **Paste it into the app.** Copy the client ID and the secret. Falcon shows the secret only once. Go back to the app, paste both and select **Continue**.
 
-   ![The form for the temporary setup key](images/connect-setup-key.png)
+   ![The setup page: three steps with a button that opens Client Management, and the form for the key](images/connect-setup-key.png)
 
-3. Review the permissions and select **Create key and connect**.
-4. Keep the page open. Falcon needs a short time to activate a new key in all its services. The app shows the progress, which can take up to 3 minutes.
-5. The table shows which areas are connected. The app skips an area that is not part of your subscription.
+4. Review the permissions and select **Create key and connect**.
+5. Keep the page open. Falcon needs a short time to activate a new key in all its services. The app shows the progress, which can take up to 3 minutes.
+6. The table shows which areas are connected. The app skips an area that is not part of your subscription.
 
    ![Connection screen: connected areas, and the permission that is missing for the others](images/connection.png)
 
@@ -186,6 +191,7 @@ If you come from version 7, also delete the API client that you made for it. Ver
 |---|---|
 | The import fails because the manifest is missing | You uploaded the ZIP of the repository, or a file that was unpacked. Use the `.tar.gz` file from step 1. |
 | The import fails with "include only auth scopes permitted for your CID" | The package is older than version 7. Download the current one. |
+| **Open Client Management** opens no tab | Your browser blocks it. Allow pop-ups for Falcon, or open **Support and resources > Client Management** from the Falcon menu. |
 | Falcon does not accept the setup key | Check the client ID and the secret. The key needs **API Client Management**, Read and Write. |
 | "Falcon is still activating the new key" | Wait a few minutes, then select **Connection > Check again**. |
 | "Falcon no longer accepts the key of the app" | Somebody deleted the API client. Select **Connection > Connect again**. |
