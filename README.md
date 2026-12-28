@@ -95,7 +95,9 @@ Download **[risk-radar-360.tar.gz](https://github.com/HawkLab1811/Risk-Radar-360
 **Option A: with the tool (recommended).** It finds the permissions that your account can grant, so you do not have to select them yourself.
 
 1. In Falcon, open **Support and resources > API clients and keys**. Create a **temporary** API client that has only **API Client Management**, Read and Write. Do not use a key that something else needs, because the tool offers to delete it.
-2. Download [New-RiskRadarKey.ps1](https://github.com/HawkLab1811/Risk-Radar-360/raw/main/New-RiskRadarKey.ps1), open PowerShell in that folder and run:
+2. Download the tool for your computer: open the link and select **Download raw file**.
+
+   **Windows:** [New-RiskRadarKey.ps1](https://github.com/HawkLab1811/Risk-Radar-360/blob/main/New-RiskRadarKey.ps1). Open PowerShell in the download folder and run:
 
    ```powershell
    Set-ExecutionPolicy -Scope Process RemoteSigned
@@ -104,6 +106,14 @@ Download **[risk-radar-360.tar.gz](https://github.com/HawkLab1811/Risk-Radar-360
    ```
 
    The first line applies only to this PowerShell window.
+
+   **macOS:** [new-riskradar-key.sh](https://github.com/HawkLab1811/Risk-Radar-360/blob/main/new-riskradar-key.sh). Open Terminal and run:
+
+   ```bash
+   bash ~/Downloads/new-riskradar-key.sh
+   ```
+
+   Nothing has to be installed. It also works on Linux.
 3. Review the list of permissions and approve it. The tool creates the key and shows its secret once.
 4. Let the tool delete the temporary API client. It checks that the client no longer works.
 
